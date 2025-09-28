@@ -50,6 +50,7 @@ const SimulationMainPage: React.FC = () => {
   const [matchedStableValues, setMatchedStableValues] = useState<string[]>([]);
   const [hasExploredAlternatives, setHasExploredAlternatives] = useState(false);
   const [showAlternativesHint, setShowAlternativesHint] = useState(false);
+  const [hasClickedExploreInCurrentScenario, setHasClickedExploreInCurrentScenario] = useState(false);
 
   const currentScenario = scenarios[currentScenarioIndex];
 
@@ -184,6 +185,7 @@ const SimulationMainPage: React.FC = () => {
   useEffect(() => {
     if (currentScenarioIndex > 0) {
       setAddedAlternatives([]);
+      setHasClickedExploreInCurrentScenario(false);
     }
   }, [currentScenarioIndex]);
   const calculatePreferenceBasedOptions = useCallback((): DecisionOptionType[] => {
@@ -427,6 +429,7 @@ const SimulationMainPage: React.FC = () => {
 
   const handleExploreAlternatives = () => {
     setHasExploredAlternatives(true);
+    setHasClickedExploreInCurrentScenario(true);
     setShowAlternativesModal(true);
   };
 
@@ -640,13 +643,15 @@ const SimulationMainPage: React.FC = () => {
                 <div className="flex gap-2">
                   <button 
                     onClick={handleExploreAlternatives}
-                    className={`flex items-center text-center text-sm px-3 py-1.5 rounded-md transition-colors duration-200 ${
+                    className={`relative flex items-center text-center text-sm px-3 py-1.5 rounded-md transition-all duration-200 ${
                       availableAlternatives.length === 0
                         ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
                         : addedAlternatives.length > 0
                         ? 'bg-purple-100 text-purple-800 hover:bg-purple-200'
+                        : !hasClickedExploreInCurrentScenario
+                        ? 'bg-purple-50 text-purple-700 hover:bg-purple-100 animate-pulse shadow-lg shadow-purple-300/50 ring-2 ring-purple-300 ring-opacity-75'
                         : 'bg-purple-50 text-purple-700 hover:bg-purple-100'
-                    }`}
+                    } ${!hasClickedExploreInCurrentScenario && availableAlternatives.length > 0 ? 'glow-button' : ''}`}
                     disabled={availableAlternatives.length === 0}
                   >
                     <Lightbulb size={16} className="mr-1.5" />
@@ -654,6 +659,12 @@ const SimulationMainPage: React.FC = () => {
                       ? `Alternative Options (${addedAlternatives.length})` 
                       : 'Explore Alternatives'
                     }
+                    {!hasClickedExploreInCurrentScenario && availableAlternatives.length > 0 && (
+                      <div className="absolute -top-2 -right-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white text-xs px-2 py-1 rounded-full shadow-lg animate-bounce">
+                        <span className="font-medium">Exploring is Required</span>
+                        <div className="absolute top-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-2 border-r-2 border-t-2 border-transparent border-t-purple-500"></div>
+                      </div>
+                    )}
                   </button>
                   <button 
                     onClick={() => setShowRadarChart(true)}
